@@ -1,125 +1,288 @@
-AI-Powered Payment Processing Agent
-===========================
 
-1. Project overview
--------------------
-This repository implements a deterministic, security-focused conversational agent that collects payments after identity verification. The Agent class exposes a single public API: Agent.next(user_input: str) -> {"message": str}. The system demonstrates a hybrid approach where deterministic parsers and validators control security-sensitive decisions while LLM-style components (if integrated) are constrained to extraction tasks only.
+# AI-Powered Payment Collection Agent
 
-2. Key features
----------------
-- Deterministic identity verification (exact-name + one secondary factor).
-- Strict verification and payment gates; no payment before verification.
-- Local validation of payment card fields (Luhn, expiry, CVV).
-- Secure handling of sensitive data (redaction and clearing of PAN/CVV after use).
-- API client abstraction with timeout, error mapping, and mockable interface.
-- Evaluation harness for scenario-based functional and adversarial testing.
+A security-focused conversational payment collection agent built with Python. The system automates customer identity verification, payment detail collection, transaction validation, and payment processing through a deterministic, state-driven workflow.
 
-3. Architecture
----------------
-- Agent (agent.py): orchestrates conversation, holds ConversationState, delegates parsing and API calls.
-- Parsers/validators (src/): normalize and validate account IDs, dates, amounts, cards, CVV.
-- API client (src/api_client.py): HTTP client for account lookup and payment processing with safe error handling.
-- Payment logic (src/payment.py): amount parsing and preparing payment payloads.
-- Verification (src/verification.py): deterministic identity verification logic.
-- State machine (src/state.py): explicit legal transitions and security gates.
-- Evaluation harness (evaluation/): scenario definitions and runner.
+## Overview
 
-4. Project structure
---------------------
-- agent.py - main Agent public interface
-- src/ - library modules (api_client, payment, validators, verification, state, models)
-- tests/ - pytest test suite including security and adversarial tests
-- evaluation/ - evaluation scenarios and harness
-- examples/ - sample conversation transcripts (added here)
-- SECURITY.md - security controls and threat model
-- DESIGN.md - design rationale and architecture
+The project demonstrates how to build a reliable AI-agent workflow for payment collection by combining structured information extraction, conversational state management, deterministic validation, and secure API integration.
 
-5. Setup
---------
-Prerequisites: Python 3.10 or 3.11 (project uses typing features compatible with these versions).
+It follows a hybrid architecture in which optional LLM-based components can assist with natural-language extraction, while all security-sensitive decisions remain under deterministic control.
 
-6. Python version
------------------
-- Recommended: Python 3.10 or 3.11
+## Key Features
 
-7. Installation
----------------
-Create a virtual environment and install test requirements (if any):
+- **Conversational Agent:** Processes user inputs through a structured, multi-step payment collection workflow.
+- **Identity Verification:** Validates customer identity using exact name matching and at least one secondary verification factor.
+- **State Management:** Implements a deterministic state machine to control conversation flow and enforce authorization rules.
+- **Payment Validation:** Validates payment amounts, card numbers using the Luhn algorithm, CVV, and card expiry dates.
+- **Secure Transactions:** Prevents unauthorized and duplicate payments through explicit confirmation and validation checks.
+- **API Integration:** Integrates account lookup and payment processing endpoints with timeout handling and structured error responses.
+- **Prompt Injection Protection:** Treats user inputs as untrusted data and prevents conversational instructions from bypassing security controls.
+- **Sensitive Data Protection:** Redacts sensitive information and clears card details after successful transactions.
+- **Evaluation Framework:** Includes scenario-based functional, security, and adversarial testing.
 
+## System Architecture
+
+The agent follows a modular architecture that separates conversational processing, business logic, security validation, and external API communication.
+
+```mermaid
+flowchart TD
+    A[User Input] --> B[Conversational Agent]
+    B --> C[Input Parser]
+    C --> D[Data Normalization]
+    D --> E[Deterministic State Machine]
+    E --> F[Identity Verification]
+    F --> G[Payment Validation]
+    G --> H[Explicit User Confirmation]
+    H --> I[Payment API Client]
+    I --> J[Transaction Result]
+    J --> K[User Response]
+
+    L[Optional LLM Extractor] -.-> C
+    M[Security and Authorization Checks] --> E
+```
+
+### Core Components
+
+| Component | Responsibility |
+|---|---|
+| Agent | Orchestrates conversational workflows |
+| Parsers | Extracts and normalizes structured user inputs |
+| Validators | Validates account, payment, and card details |
+| State Machine | Controls legal conversation transitions |
+| Verification | Performs deterministic identity verification |
+| Payment Module | Prepares and validates payment information |
+| API Client | Handles account lookup and payment requests |
+| Evaluation | Executes functional and adversarial test scenarios |
+
+## Technology Stack
+
+- **Programming Language:** Python 3.10+
+- **Backend Architecture:** Modular Python application
+- **Agent Design:** Conversational agent, state machine, deterministic workflows
+- **Natural Language Processing:** Structured extraction, input parsing, optional LLM interpreter
+- **Validation:** Luhn algorithm, input normalization, schema validation
+- **API Integration:** REST API, Requests, HTTP error handling
+- **Testing:** Pytest, scenario-based evaluation, adversarial testing
+- **Security:** Prompt injection protection, authorization gates, sensitive data redaction
+
+## Workflow
+
+1. **Account Identification:** Collects the customer's account ID and retrieves account information through the API.
+2. **Identity Verification:** Verifies the customer's full name and an additional identity factor.
+3. **Payment Collection:** Collects the payment amount and required card details.
+4. **Data Validation:** Validates payment information, including card number, CVV, expiry date, and payment amount.
+5. **Payment Authorization:** Requires explicit user confirmation before initiating a transaction.
+6. **Transaction Processing:** Sends the validated payment request through the API client.
+7. **Response Handling:** Returns the transaction result while protecting sensitive information.
+
+## Security and Reliability
+
+Security is a core part of the agent architecture.
+
+- Enforces deterministic identity verification before payment operations.
+- Prevents unauthorized state transitions and payment execution.
+- Limits failed identity verification attempts to three.
+- Validates card details before initiating payment requests.
+- Requires explicit confirmation before processing payments.
+- Prevents repeated successful payment attempts within the same conversation.
+- Protects sensitive card and personal information from logs and error messages.
+- Handles API failures and timeouts with safe error responses.
+- Treats optional LLM outputs as untrusted data requiring validation.
+
+## Project Structure
+
+```text
+AI-Powered-Payment-Processing-Agent/
+│
+├── src/
+│   ├── api_client.py
+│   ├── payment.py
+│   ├── validators.py
+│   ├── verification.py
+│   ├── state.py
+│   └── models.py
+│
+├── tests/
+│   ├── Functional tests
+│   ├── Security tests
+│   └── Adversarial tests
+│
+├── evaluation/
+│   ├── scenarios.json
+│   └── evaluate.py
+│
+├── examples/
+│   └── Sample conversation transcripts
+│
+├── agent.py
+├── config.py
+├── run_eval.py
+├── requirements.txt
+├── DESIGN.md
+├── SECURITY.md
+├── EVALUATION.md
+└── README.md
+```
+
+## Installation and Setup
+
+### Prerequisites
+
+- Python 3.10 or 3.11
+- Git
+- pip
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/spyn21/AI-Powered-Payment-Processing-Agent.git
+
+cd AI-Powered-Payment-Processing-Agent
+```
+
+### 2. Create a Virtual Environment
+
+**Windows:**
+
+```bash
 python -m venv .venv
-.\.venv\Scripts\activate    # Windows
-pip install -r requirements.txt  # if present; tests use standard library and pytest
+.venv\Scripts\activate
+```
 
-Note: This project is intentionally dependency-light; only 'requests' and 'pytest' are used in tests.
+**Linux / macOS:**
 
-8. Configuration
-----------------
-- config.py controls global constants such as MAX_VERIFICATION_ATTEMPTS and HTTP timeouts.
-- The HttpAccountLookupClient uses BASE_URL in src/api_client.py.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
 
-9. Running CLI
---------------
-There is no interactive CLI. Use the Agent.next() API or run tests/evaluation as shown below.
+### 3. Install Dependencies
 
-10. Using Agent.next()
-----------------------
-Example:
+```bash
+pip install -r requirements.txt
+```
 
+## Running the Agent
+
+The agent exposes a simple Python interface through `Agent.next()`.
+
+```python
 from agent import Agent
+
 agent = Agent()
-print(agent.next("Hi"))        # {"message": "Hi! Please provide your account ID."}
-print(agent.next("ACC1001"))  # calls lookup, asks for identity
 
-The Agent.next method processes exactly one user turn and returns a dict with a single "message" key.
+response = agent.next("Hello")
+print(response["message"])
 
-11. Running tests
------------------
-Run the full test suite with pytest:
+response = agent.next("ACC1001")
+print(response["message"])
+```
 
+Each call processes one conversational turn and returns a response message.
+
+## Running Tests
+
+Execute the complete test suite:
+
+```bash
 python -m pytest -q
+```
 
-Run security/adversarial tests only:
+Run security and adversarial tests:
 
+```bash
 python -m pytest tests/test_security.py tests/test_prompt_injection.py -q
+```
 
-12. Running evaluation
-----------------------
-Run the scenario evaluation harness (uses mocked API client):
+## Running Evaluation
 
-python evaluation/evaluate.py
+Execute the scenario-based evaluation framework:
 
-It writes evaluation/results.json and prints a scenario-level report.
+```bash
+python run_eval.py
+```
 
-13. Verification rules
-----------------------
-- Identity verified only when:
-  - Full name matches exactly (case-sensitive, exact string match)
-  - AND at least one of: DOB, Aadhaar last4, or pincode matches exactly after normalization
-- Max 3 failed verification attempts, then VERIFICATION_LOCKED.
-- No fuzzy or LLM-based matching for identity.
+The evaluation framework uses a mocked API client to test payment workflows without making real payment requests.
 
-14. LLM usage
--------------
-LLMs (if plugged in) are constrained to extraction tasks (optional LLMInterpreter). The default DeterministicInterpreter is used in this submission. LLMs are never used to make security-sensitive decisions, comparisons, or authorizations.
+It generates scenario-level evaluation results in:
 
-15. Security
------------
-See SECURITY.md for detailed threat model, prompt-injection mitigations, data handling, and logging rules.
+```text
+evaluation/results.json
+```
 
-16. API integration
-------------------
-The project includes an HTTP client (src/api_client.py) that calls the provided account lookup and payment endpoints using requests with timeouts and robust error handling. The evaluation harness uses a mock ScenarioApiClient to avoid network calls during tests.
+## Identity Verification Rules
 
-17. Assumptions
----------------
-- External account lookup returns canonical authoritative data used only for verification comparisons.
-- Payment API validates card/CVV/expiry and returns a transaction ID on success; the server does not persist balance changes (test harness mirrors this behavior).
+Identity verification requires:
 
-18. Limitations
----------------
-- No real LLM integration enabled by default. If integrated, ensure strict schema validation of all LLM outputs.
-- Event-level ordering assertions (did payment happen before verification?) are approximated by the evaluator; an append-only agent event log would be required for precise forensic assertions.
+- Exact full-name matching.
+- At least one additional matching factor:
+  - Date of birth
+  - Aadhaar last four digits
+  - PIN code
 
-Contact
--------
-This project was created as part of a technical evaluation. For questions, inspect tests and documentation in the repository.
+The system locks verification after three unsuccessful attempts.
+
+No fuzzy matching or LLM-based identity authorization is permitted.
+
+## LLM Integration Strategy
+
+The project supports an optional LLM-based extraction approach for interpreting complex natural-language inputs.
+
+The default implementation uses a deterministic interpreter for structured data extraction.
+
+The architecture separates language understanding from security-sensitive business decisions:
+
+- LLMs may assist with candidate information extraction.
+- Extracted information must pass strict validation.
+- Identity verification remains deterministic.
+- Payment authorization is controlled by the state machine.
+- LLM outputs cannot independently authorize transactions.
+
+## Testing and Evaluation Strategy
+
+The project includes testing for:
+
+- Account identification and identity verification.
+- Payment amount and card validation.
+- Invalid and incomplete user inputs.
+- Unauthorized payment attempts.
+- Duplicate transaction prevention.
+- Prompt injection and adversarial inputs.
+- API failures and timeout handling.
+- State transition and authorization enforcement.
+
+## Current Limitations
+
+- The default implementation uses deterministic parsing rather than an active LLM integration.
+- The LLM interpreter is an optional extension and is not enabled by default.
+- The evaluation framework uses mocked API behavior.
+- Production deployment would require additional infrastructure, secure credential management, monitoring, rate limiting, and payment compliance controls.
+
+## Future Improvements
+
+- Integrate a constrained LLM-based information extraction component.
+- Add schema-based validation for LLM-generated outputs.
+- Introduce persistent conversation and transaction storage.
+- Implement structured audit logging and monitoring.
+- Add rate limiting and secure credential management.
+- Expand automated evaluation with additional adversarial scenarios.
+- Integrate a payment sandbox for end-to-end testing.
+
+## Documentation
+
+- [Architecture and Design](DESIGN.md)
+- [Security and Threat Model](SECURITY.md)
+- [Evaluation Strategy](EVALUATION.md)
+- [Implementation Requirements](REQUIREMENTS.md)
+
+## Author
+
+**Bhukya Naresh**
+
+- GitHub: https://github.com/spyn21
+- LinkedIn: https://linkedin.com/in/bhukya-naresh-440291223
+
+---
+
+*Developed as an Agent Engineering project to demonstrate conversational workflow orchestration, deterministic decision-making, secure payment processing, API integration, and adversarial evaluation.*
