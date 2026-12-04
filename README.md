@@ -1,5 +1,5 @@
 
-# AI-Powered Payment Collection Agent
+# Payment Collection Agent – Secure Conversational Workflow
 
 A security-focused conversational payment collection agent built with Python. The system automates customer identity verification, payment detail collection, transaction validation, and payment processing through a deterministic, state-driven workflow.
 
