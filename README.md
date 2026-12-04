@@ -1,4 +1,4 @@
-Payment Collection AI Agent
+AI-Powered Payment Processing Agent
 ===========================
 
 1. Project overview
