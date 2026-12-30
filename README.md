@@ -136,7 +136,7 @@ AI-Powered-Payment-Processing-Agent/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/spyn21/AI-Powered-Payment-Processing-Agent.git
+git clone https://github.com/spyn21/Payment_Collection_Agent-Secure_Conversational_Workflow.git
 
 cd AI-Powered-Payment-Processing-Agent
 ```
