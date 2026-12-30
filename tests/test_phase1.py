@@ -23,7 +23,7 @@ def test_agent_interface_exact_schema():
 
 
 def test_state_persistence_across_turns():
-    agent = Agent()
+    agent = Agent(api_client=FakeClient())
     first = agent.next("Hi")
     assert first["message"]
 
