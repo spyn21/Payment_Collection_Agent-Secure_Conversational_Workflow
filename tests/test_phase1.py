@@ -3,7 +3,16 @@ import pytest
 from agent import Agent
 from src.models import AgentState
 from src.state import ConversationState
+from src.api_client import LookupResult
 
+
+class FakeClient:
+    def lookup_account(self, account_id):
+        return LookupResult(
+            ok=True, account_id=account_id, full_name="Nithin Jain",
+            dob="1990-05-14", aadhaar_last4="4321",
+            pincode="400001", balance=1250.75,
+        )
 
 def test_agent_interface_exact_schema():
     agent = Agent()
